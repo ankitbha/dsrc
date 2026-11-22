@@ -1,9 +1,3 @@
-
-
-
-
-
-
 % Anonymous IEEE RA-L manuscript.
 
 % Previous work is cited in the third person.
@@ -237,7 +231,7 @@ The coordination delay in Section~\ref{sec:controller} is chosen as
 D=\bar{L}+P_q,
 \]
 
-where $\bar{L}$ is the maximum measured delivery delay and $P_q$ is the polling interval. For Mainz, this gives $D=99.5$\,s. The common schedule accommodates the measured delivery lag and polling interval, at the cost of using older information.
+where $\bar{L}=89.5$\,s is Mainz's maximum measured delivery delay and $P_q=10$\,s is the vehicle polling interval (5\,s was used for measurement), giving $D=99.5$\,s. The common schedule accommodates the measured delivery lag and polling interval, at the cost of using older information.
 
 \noindent\textbf{Limits of feed-based intervention.} The implications of this delay depend on how quickly a disturbance develops into a jam. Let $t_v$ denote the first time a road segment's speed changes in response to a disturbance, and $t_{\mathrm{on}}$ the onset of breakdown. The interval $W=t_{\mathrm{on}}-t_v$ represents the warning available from the speed signal. If $W\leq D$, even an immediately responsive controller cannot use the delayed feed observation to intervene before breakdown. When $W>D$, preventive intervention may be possible, but still depends on when the next update is published and how quickly vehicles respond.
 
@@ -339,7 +333,7 @@ True occupancy & 58 & 3.4 & $+4.3$\% & $-14.3$\% & $-3.0$\% \\
 \end{minipage}
 \end{figure}
 
-\noindent\textbf{Network.} We evaluate the proposed system using the Mainz highway network from~\cite{self_regulating_cars}, implemented in SUMO and divided into twelve super-segments. The network contains a three-to-two-lane exit that serves as its principal bottleneck. To allow upstream speed recommendations to influence vehicle arrivals, we extend each of the eight entrances with an unobserved 3\,km approach road. Recommended speeds are implemented as speed caps, while SUMO's car-following model continues to respond to preceding vehicles. No collisions occurred in 3,000 controlled simulation runs, although this does not establish safety under real-world driving conditions.
+\noindent\textbf{Network.} We evaluate the proposed system using the Mainz highway network from~\cite{self_regulating_cars}, implemented in SUMO and divided into twelve super-segments. The network contains a three-to-two-lane exit that serves as its principal bottleneck. To allow upstream speed recommendations to influence vehicle arrivals, we extend each of the eight entrances with an unobserved 3\,km approach road. Recommended speeds are implemented as speed caps, while SUMO's car-following model continues to respond to preceding vehicles.
 
 \noindent\textbf{Traffic disturbances.} We set background demand to 3,572\,veh/h, slightly above the jammed exit's discharge rate of 3,535\,veh/h. At this demand, traffic remains stable in the absence of disturbances, but queues that form after breakdown cannot dissipate while demand is sustained. This allows us to evaluate whether preventive control can avoid persistent congestion.
 
@@ -371,11 +365,11 @@ The benefit of preventive intervention nevertheless depends on how quickly conge
 
 \label{sec:notrigger}
 
-The ablations show why global and local observations are more effective together than independently (Table~\ref{tab:main}). The global plan prevented many jams, producing 39 jam-free runs, but failed to prevent breakdown under the largest inflow burst, where delayed traffic observations limited its response. The camera provided earlier information but prevented only five jams when used alone. Without the global plan's broader speed reductions, its one-step correction could lower a full-limit recommendation only to 0.75 of the limit, despite changing the displayed advisory on 32\% of vehicle-ticks.
+The ablations show why global and local observations are more effective together than independently (Table~\ref{tab:main}). The global plan prevented many jams, producing 39 jam-free runs, but failed to prevent breakdown under the largest inflow burst, where delayed traffic observations limited its response. Camera alone yielded five jam-free runs versus one under no control. Without the global plan's broader speed reductions, its one-step correction could lower a full-limit recommendation only to 0.75 of the limit, despite changing the displayed advisory on 32\% of vehicle-ticks.
 
 Combining the layers increased the number of jam-free runs to 51 without the gate and 56 with it. Replacing camera measurements with true occupancy prevented only two additional jams, suggesting that the main advantage comes from combining the two sources of information rather than requiring highly accurate local measurements. Feed lookahead, by contrast, reduced throughput by 5.4\% because its upstream slowing did not account for local traffic conditions.
 
-However, earlier intervention is useful only when it is necessary. Even without a disturbance, traffic operating near capacity can produce local occupancy close to the critical threshold. The ungated camera correction consequently slows vehicles that would otherwise pass through the network without congestion, reducing throughput by 6.9\% relative to no control, compared with 2.9\% for the global plan alone. Replacing camera measurements with true occupancy still produces a 5.9\% penalty, indicating that unnecessary intervention arises primarily from the correction rule rather than sensing errors.
+However, earlier intervention is useful only when it is necessary. Even without a disturbance, traffic operating near capacity can produce local occupancy close to the critical threshold. The ungated camera correction consequently slows vehicles that would otherwise pass through the network without congestion, reducing throughput by 6.9\% relative to no control, compared with 2.9\% for the global plan alone. In a separate ungated true-occupancy experiment, no-trigger throughput fell by 5.9\%, implicating the correction rule rather than sensing errors.
 
 The global gate addresses this problem by requiring network-wide evidence of congestion before allowing local corrections. It reduces the fraction of vehicle-ticks receiving a correction from 15.5\% to 0.2\%, limiting the no-trigger throughput penalty to 3.0\%. Yet this selectivity introduces a competing limitation: when a disturbance develops faster than the feed can report it, the gate may suppress an otherwise useful local intervention. Under the rapid exit blockage, gating increases jam time by $3.0\pm0.9$ segment-minutes relative to the ungated controller. Thus, a more selective trigger reduces unnecessary slowing but can miss a rapidly developing bottleneck.
 
@@ -533,3 +527,4 @@ J.~Redmon, S.~Divvala, R.~Girshick, and A.~Farhadi, ``You only look once: Unifie
 \end{thebibliography}
 
 \end{document}
+
