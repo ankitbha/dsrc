@@ -257,6 +257,7 @@ This timing advantage motivates the occupancy-trend correction, although prevent
 
 \begin{figure}[t]
 \centering
+\resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[
   font=\fontsize{6.4}{7.2}\selectfont,
   node distance=1.6mm and 2.3mm,
@@ -272,7 +273,8 @@ This timing advantage motivates the occupancy-trend correction, although prevent
 \draw[arrow,blue!65!black] (error) -- (camera);
 \draw[arrow,orange!80!black] (poll) -- (lag);
 \draw[arrow,orange!80!black] (lag) -- (feed);
-\end{tikzpicture}
+\end{tikzpicture}%
+}
 \caption{On-road measurements inform simulation: video characterizes camera errors, while feed polling determines the replayed traffic delays.}
 \label{fig:pipeline}
 \end{figure}
