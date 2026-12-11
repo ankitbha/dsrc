@@ -20,6 +20,10 @@
 
 \usepackage{algpseudocode}
 
+\usepackage{tikz}
+
+\usetikzlibrary{arrows.meta,positioning,calc}
+
 \renewcommand{\topfraction}{0.88}
 
 \renewcommand{\bottomfraction}{0.7}
@@ -60,7 +64,7 @@
 
 \begin{abstract}
 
-Traffic congestion can persist long after the disturbance that caused it, making early intervention essential to preventing breakdown. Existing traffic control approaches often rely on roadside infrastructure, centralized coordination, or vehicles equipped with automated control capabilities, limiting their accessibility. We present a decentralized speed advisory system that operates on commodity hardware without requiring vehicle modifications and combines two complementary sources of traffic information: commercial traffic feeds that provide global network-wide awareness and onboard cameras that capture immediate local changes in nearby traffic. Each equipped vehicle independently computes speed recommendations for the road network, with a shared schedule ensuring consistent advisories despite differences in when vehicles receive traffic updates. Camera observations allow vehicles to respond to developing congestion before it becomes visible in the delayed traffic feed, while network-wide information prevents unnecessary local interventions. We analyze how observation delays and sensing frequency affect the opportunity to prevent traffic breakdown. A prototype costing approximately US\$500 was deployed on public roads to evaluate the sensing and computational pipeline, and measurements from 18,818 camera frames were used to model sensing errors in simulation. Across five traffic disturbances on the Mainz highway network, the system prevented 55 of 74 jams observed without control, reduced average jam time by 97\%, increased throughput by 3.9\%, and reduced network vehicle-hours by 12.6\%. These simulation results demonstrate the benefits of combining global traffic awareness with timely local sensing, while highlighting the importance of selective intervention and driver compliance.
+Traffic congestion can persist long after the disturbance that caused it, making early intervention essential to preventing breakdown. Existing traffic control approaches often rely on roadside infrastructure, centralized coordination, or vehicles equipped with automated control capabilities, limiting their accessibility. We present a decentralized speed advisory system that operates on commodity hardware without requiring vehicle modifications and combines two complementary sources of traffic information: commercial traffic feeds that provide global network-wide awareness and onboard cameras that capture immediate local changes in nearby traffic. Each equipped vehicle independently computes speed recommendations for the road network, with a shared schedule ensuring consistent advisories despite differences in when vehicles receive traffic updates. Camera observations allow vehicles to respond to developing congestion before it becomes visible in the delayed traffic feed, while network-wide information prevents unnecessary local interventions. We analyze how observation delays and sensing frequency affect the opportunity to prevent traffic breakdown. A prototype costing approximately US\$500 was deployed on public roads to evaluate the sensing and computational pipeline, and measurements from 18,818 camera frames were used to model sensing errors in simulation. Across five traffic disturbances on the simulated Mainz highway network, the system prevented 55 of 74 jams observed without control, reduced average jam time by 97\%, increased throughput by 3.9\%, and reduced network vehicle-hours by 12.6\%. These simulation results demonstrate the benefits of combining global traffic awareness with timely local sensing, while highlighting the importance of selective intervention and driver compliance.
 
 \end{abstract}
 
@@ -108,7 +112,7 @@ Existing approaches regulate bottleneck inflow using roadside detectors and actu
 
 These approaches demonstrate the value of anticipatory control but depend on roadside infrastructure, centralized coordination, or vehicles equipped to execute speed commands. A speed advisory delivered through an ordinary driver's phone offers a low-cost alternative that requires no modification to the vehicle's controls. However, effective preventive control requires knowing both where traffic is approaching breakdown and when intervention is necessary, creating a fundamental sensing challenge. Network-wide information sources, such as commercial traffic feeds (e.g., Google Maps and HERE), provide broad coverage but report aggregated traffic conditions with substantial delay; prior measurements found a mean latency of 4.4 minutes for reported speed changes~\cite{wang2018latency}. In contrast, onboard cameras can detect emerging congestion through local spacing changes before substantial speed reductions occur, but observe only the vicinity of the vehicle ($\approx 60\,\mathrm{m}$). Neither source alone provides the spatial coverage and temporal responsiveness needed for preventive control.
 
-Our proposed system addresses this sensing tradeoff through two complementary layers (Fig.~\ref{fig:overview}). A \emph{global layer} uses commercial traffic feeds to compute a speed plan for the entire road network, allowing vehicles to anticipate congestion beyond their immediate surroundings. Since vehicles receive traffic updates at different times, the system coordinates their speed recommendations by scheduling when each new plan takes effect, without requiring communication between vehicles or a central controller. A \emph{local layer} uses an onboard camera to monitor nearby traffic and detect when congestion is beginning to form. It can then reduce the recommended speed by one step to slow the vehicle's arrival at a potential bottleneck. To avoid unnecessary slowing under normal traffic conditions, the local correction is enabled only when the global traffic information indicates a risk of congestion. Finally, a safety filter constrains the recommendations according to predefined safety rules, while the driver retains full control of the vehicle.
+Our proposed system addresses this sensing tradeoff through two complementary layers (Fig.~\ref{fig:overview}). A \emph{global layer} uses commercial traffic feeds to compute a speed plan for the entire road network, allowing vehicles to anticipate congestion beyond their immediate surroundings. Since vehicles receive traffic updates at different times, the system coordinates their speed recommendations by scheduling when each new plan takes effect, without requiring communication between vehicles or a central controller. A \emph{local layer} uses an onboard camera to monitor nearby traffic and detect when congestion is beginning to form. The speed plan chooses among three discrete settings: fast, medium, and slow. When the camera sees congestion forming, the local layer lowers the recommended speed by one step, from fast to medium or from medium to slow, to delay the vehicle's arrival at a potential bottleneck. To avoid unnecessary slowing under normal traffic conditions, the local correction is enabled only when the global traffic information indicates a risk of congestion. Finally, a safety filter constrains the recommendations according to predefined safety rules, while the driver retains full control of the vehicle.
 
 We implemented the proposed system using a smartphone and an NVIDIA Jetson Orin Nano, with a total hardware cost of approximately US\$500. Public-road experiments in New Jersey demonstrated the feasibility of running the sensing and advisory pipeline on commodity hardware, while 18,818 recorded camera frames provided a measurement-based error model for subsequent simulations. We then evaluated the system on the simulated Mainz highway network under five traffic disturbances, comparing it against controllers that use only global or local information. The combined system prevented 55 of the 74 jams that occurred without control, reducing average jam time from 130.8 to 3.9 segment-minutes while increasing throughput by 3.9\% and reducing total vehicle-hours by 12.6\%. Neither layer achieved comparable performance independently, demonstrating the value of combining network-wide anticipation with timely local intervention.
 
@@ -177,7 +181,7 @@ Sees a jam when & speed has fallen & density is rising \\
 
 \noindent\textbf{System architecture.} Figure~\ref{fig:overview} summarizes how the two layers form a single advisory. The global policy computes a speed plan from traffic-feed observations, and the camera may lower the current recommendation when nearby occupancy is rising. A gate restricts when this correction is permitted, and a safety filter checks the resulting advisory against surrounding traffic and available headway before display.
 
-\noindent\textbf{Inputs and outputs.} The global controller represents the road network as a set of super-segments, twelve in the network used for evaluation. For each super-segment, the policy uses observed speed and free-flow speed from the HERE Traffic API~\cite{here_traffic_api}, a congestion index calculated from those speeds, and the segment's lane count and length. It recommends 0.5, 0.75, or 1.0 times the static speed limit. The congestion index is computed both in simulation and on the device as $J=\operatorname{clip}_{[0,10]}[10(1-v/v_f)]$, where $v$ and $v_f$ are observed and free-flow speeds. This is an assumed speed-ratio model rather than HERE's proprietary jam-factor computation.
+\noindent\textbf{Inputs and outputs.} The global controller represents the road network as a set of super-segments, twelve in the network used for evaluation. For each super-segment, the policy uses observed speed and free-flow speed from the HERE Traffic API~\cite{here_traffic_api}, a congestion index calculated from those speeds, and the segment's lane count and length. It then recommends one of three discrete speed settings for each super-segment: slow, medium, or fast, which are 0.5, 0.75, and 1.0 times the static speed limit. The congestion index is computed both in simulation and on the device as $J=\operatorname{clip}_{[0,10]}[10(1-v/v_f)]$, where $v$ and $v_f$ are observed and free-flow speeds. This is an assumed speed-ratio model rather than HERE's proprietary jam-factor computation.
 
 \subsection{The Global-Local Speed Advisory}
 
@@ -213,7 +217,7 @@ M=\bigl(k_c-\hat{k}-\tau\max(\dot{k},0)\bigr)/k_c,
 \label{eq:margin}
 \end{equation}
 
-where $k_c=0.178$, and $\tau=10$\,s accounts for the sampling interval and response delay, including modeled driver reaction. When $M\leq 0$, the system lowers the recommended speed by one step relative to the global plan. To prevent frequent changes caused by measurement noise, the correction remains active for at least 30\,s and is removed only after $M\geq 0.05$ for two consecutive observations.
+where $k_c=0.178$, and $\tau=10$\,s accounts for the sampling interval and response delay, including modeled driver reaction. When $M\leq 0$, the system lowers the recommended speed by one step relative to the global plan: a fast recommendation becomes medium and a medium one becomes slow, while a slow recommendation is already the lowest setting and stays unchanged. To prevent frequent changes caused by measurement noise, the correction remains active for at least 30\,s and is removed only after $M\geq 0.05$ for two consecutive observations.
 
 \noindent\textbf{Global gate for local corrections.} High occupancy alone does not necessarily indicate an emerging jam, since vehicles may be closely spaced even under normal traffic conditions. To avoid unnecessary slowing, a global gate uses network-wide traffic information to determine when local corrections are permitted. However, slower traffic is not always evidence of congestion: vehicles following the global speed plan may themselves reduce the speeds reported by the traffic feed. To account for this, the gate compares the observed speed on each super-segment against the lowest speed its advisory can recommend, corresponding to one step below the global plan. Local corrections are enabled when at least one super-segment is moving 10\% slower than this reference speed. The threshold was selected empirically, and all vehicles using the same traffic update make the same decision about whether local corrections are permitted.
 
@@ -251,7 +255,59 @@ This timing difference motivates the occupancy-trend correction in Section~\ref{
 
 \noindent\textbf{Latency and operational reliability.} The prototype achieved a median detection-to-advisory latency of 19.8\,ms, while USB communication reduced the 95th-percentile transfer latency from 215.63 to 116.19\,ms. Despite these low latencies, real-world operation exposed several reliability constraints. Direct sunlight caused the windscreen-mounted phone to enter Android's severe thermal tier, terminating the application during the first drive. A cable failure and a sunlight-disabled hotspot interrupted two additional drives. These observations identify thermal management and connectivity, rather than inference latency, as the principal practical constraints.
 
-\noindent\textbf{From road video to simulated observations.} The road recordings let us evaluate the controller using measured sensing errors rather than assuming perfect camera observations. We processed 18,818 synchronized frames from six drives using the deployed detection, tracking, and distance estimation pipeline, constructing error tables from the four drives recorded at five frames per second. Two sources of error were particularly important. First, detection reliability decreased with distance: relative to a higher-resolution 1,280\,px reference pass, detection rates fell from 0.95 within 10\,m to 0.53 at 40--50\,m and 0.32 at 50--60\,m. We therefore model a 60\,m effective camera range and occlusion by nearer vehicles. Second, distance estimates based on vehicle bounding-box widths exhibited both frame-level noise, increasing from 0.05\,m at 10\,m to 1.1\,m at 50--60\,m, and persistent per-vehicle errors associated with a 31\% spread in vehicle widths. These errors are incorporated into the simulated camera observations. 
+\begin{figure}[t]
+
+\centering
+
+\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm and 3.4mm, box/.style={draw, rounded corners=1.5pt, align=center, inner sep=1.5pt, text width=19mm, minimum height=6.6mm}, arr/.style={-{Stealth[length=1.5mm]}, semithick}]
+
+\node[box] (drive) {Road drives\\18,818 frames};
+
+\node[box, right=of drive] (detect) {Detector at\\640 and 1,280\,px};
+
+\node[box, right=of detect] (tables) {Error tables\\by distance};
+
+\node[box, below=of drive] (poll) {Feed polling\\over Mainz};
+
+\node[box, right=of poll] (delay) {Delivery delay\\34.4--89.5\,s};
+
+\node[box, right=of delay] (delayD) {Plan delay\\$D=99.5$\,s};
+
+\node[box, anchor=west, text width=14mm, minimum height=15.6mm] (sim) at ([xshift=3.4mm]$(tables.east)!0.5!(delayD.east)$) {Simulated\\camera and\\feed in\\SUMO};
+
+\draw[arr] (drive) -- (detect);
+
+\draw[arr] (detect) -- (tables);
+
+\draw[arr] (tables.east) -- (tables.east -| sim.west);
+
+\draw[arr] (poll) -- (delay);
+
+\draw[arr] (delay) -- (delayD);
+
+\draw[arr] (delayD.east) -- (delayD.east -| sim.west);
+
+\end{tikzpicture}
+
+\caption{From measurements to simulation inputs. In the top row, road-drive video run through the detector at the deployed 640\,px and at a 1,280\,px reference gives the camera error tables. In the bottom row, polling the feed over Mainz gives the delivery delays that set the replayed feed and $D$.}
+
+\label{fig:pipeline}
+
+\end{figure}
+
+\noindent\textbf{From road video to simulated observations.} The road recordings let us evaluate the controller using measured sensing errors rather than assuming perfect camera observations. We processed 18,818 synchronized frames from six drives using the deployed detection, tracking, and distance estimation pipeline, constructing error tables from the four drives recorded at five frames per second. The drives have no hand-labeled ground truth, so we built a reference by running the same detector a second time at 1,280\,px, twice the deployed resolution, which finds vehicles at greater distances. The vehicles found in this reference pass stand in for the vehicles actually present. Fig.~\ref{fig:pipeline} summarizes how these measurements, together with the feed delays of Section~\ref{sec:feed}, become simulation inputs. The error tables describe three sources of error, as follows:
+
+\begin{itemize}[wide=0pt,itemsep=1pt,topsep=2pt]
+
+\item \emph{Missed detections} are vehicles in view that the deployed detector fails to report. We measured the detection rate as the fraction of reference vehicles that the detector also found at its deployed 640\,px resolution. This rate fell from 0.95 within 10\,m to 0.53 at 40--50\,m and 0.32 at 50--60\,m, so we model a 60\,m effective camera range, together with occlusion by nearer vehicles.
+
+\item \emph{Frame-level noise} is the random scatter of a vehicle's smoothed distance estimate around its trend over a few consecutive frames. Distance is estimated from the width of the vehicle's bounding box, and a distant vehicle's box is only a few pixels wide, so a small error in its width changes the estimate more. The noise therefore increased from 0.05\,m within 10\,m to 1.1\,m at 50--60\,m.
+
+\item \emph{Persistent per-vehicle error} is an offset that stays with a vehicle for as long as it is tracked. It arises because the width-based estimate assumes a standard vehicle width, so a wider vehicle appears closer in every frame. Comparing each vehicle's width-based distance with a second estimate, taken from where the vehicle meets the road in the image, showed a 31\% spread across vehicles. This is an upper bound, because it includes the errors of both estimates.
+
+\end{itemize}
+
+These errors are incorporated into the simulated camera observations.
 
 % Because the phone's focal length was not recorded, the absolute distance scale remains an assumption, whose effect is evaluated in Section~\ref{sec:sens}.
 
@@ -365,7 +421,7 @@ The benefit of preventive intervention nevertheless depends on how quickly conge
 
 \label{sec:notrigger}
 
-The ablations show why global and local observations are more effective together than independently (Table~\ref{tab:main}). The global plan prevented many jams, producing 39 jam-free runs, but failed to prevent breakdown under the largest inflow burst, where delayed traffic observations limited its response. Camera alone yielded five jam-free runs versus one under no control. Without the global plan's broader speed reductions, its one-step correction could lower a full-limit recommendation only to 0.75 of the limit, despite changing the displayed advisory on 32\% of vehicle-ticks.
+The ablations show why global and local observations are more effective together than independently (Table~\ref{tab:main}). The global plan prevented many jams, producing 39 jam-free runs, but failed to prevent breakdown under the largest inflow burst, where delayed traffic observations limited its response. Camera alone yielded five jam-free runs versus one under no control. Without the global plan's broader speed reductions, its one-step correction could lower a fast recommendation only to medium, 0.75 of the limit, despite changing the displayed advisory on 32\% of vehicle-ticks.
 
 Combining the layers increased the number of jam-free runs to 51 without the gate and 56 with it. Replacing camera measurements with true occupancy prevented only two additional jams, suggesting that the main advantage comes from combining the two sources of information rather than requiring highly accurate local measurements. Feed lookahead, by contrast, reduced throughput by 5.4\% because its upstream slowing did not account for local traffic conditions.
 
