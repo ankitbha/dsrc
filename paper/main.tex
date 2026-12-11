@@ -199,7 +199,7 @@ Sees a jam when & speed has fallen & density is rising \\
 
 \noindent\textbf{Global layer: coordinating speed recommendations.} We use a Q-learning policy based on the network-wide speed control framework of~\cite{self_regulating_cars}, retaining its policy architecture and speed--density reward. The controller is trained using the aggregate observations available to the proposed system, with the reward computed from simulated traffic conditions. The critical occupancy threshold is calibrated to $k_c=0.178$ for the simulated vehicle model. At execution, each equipped vehicle applies the same deterministic policy to the full network observation and selects a speed level for every super-segment.
 
-A common policy does not, by itself, synchronize decisions: independently polling vehicles may hold different traffic updates. We therefore schedule the application of each computed plan at time $T+D$, where $T$ is the update's publication timestamp (Algorithm~\ref{alg:agreement}). Under synchronized clocks and a bound on update delivery time, this allows vehicles to apply the same plan without communicating.
+Independently polling vehicles may receive different feed versions. We therefore apply each computed plan at $T+D$, where $T$ is its publication timestamp (Algorithm~\ref{alg:agreement}). With synchronized clocks and bounded feed delays, vehicles apply the same plan without communicating.
 
 \begin{algorithm}[t]
 
@@ -251,79 +251,23 @@ where $\bar{L}=89.5$\,s is Mainz's maximum measured delivery delay and $P_q=10$\
 
 Near capacity, occupancy may rise before speed falls appreciably, leaving a shorter warning interval for the feed than for the camera.
 
-\noindent\textbf{The benefit of frequent local observations.} Earlier detection is useful only if there is sufficient time to respond. A controller that observes traffic periodically must account for changes occurring between measurements and during the subsequent response delay. In the measured Mainz feed process, the 60\,s update interval and 99.5\,s application delay create an observation-and-application interval of approximately 160\,s. By comparison, the local layer samples the camera every 5\,s, with approximately 1\,s of processing delay. This shorter interval allows the local controller to respond closer to the onset of congestion.
+\noindent\textbf{The benefit of frequent local observations.} Early detection matters only when vehicles can respond before breakdown. The Mainz feed updates every 60\,s with a 99.5\,s application delay, giving an observation-and-application interval of about 160\,s. The camera samples every 5\,s with approximately 1\,s of processing delay, enabling more timely local responses.
 
-This timing difference motivates the occupancy-trend correction in Section~\ref{sec:controller}. It is an information advantage, not a guarantee of jam prevention; the effect of driver participation and response is evaluated in Section~\ref{sec:eval}.
+This timing advantage motivates the occupancy-trend correction, although prevention still depends on driver participation and response (Section~\ref{sec:eval}).
 
 \section{Implementation and On-Road Measurement}
 
 \label{sec:road}
 
-\noindent\textbf{Hardware and software.} To enable deployment on ordinary vehicles, the system runs entirely on commodity hardware without modifying the vehicle's controls or requiring a central advisory server. The US\$500 prototype consists of a OnePlus Nord N10 smartphone (US\$150), an NVIDIA Jetson Orin Nano (US\$250), and US\$100 of mounting and power accessories (Fig.~\ref{fig:teaser}). The phone captures video, GPS, and inertial measurements, retrieves traffic updates, and displays speed recommendations. Since onboard perception and control require more computation, the Jetson performs vehicle detection using YOLOv8n~\cite{redmon2016yolo} at 640\,px, tracking, occupancy estimation, and both advisory layers. Data are transferred over USB to reduce computation and thermal load on the phone.
+\noindent\textbf{Hardware and software.} The US\$500 prototype uses a OnePlus Nord N10 smartphone (US\$150), an NVIDIA Jetson Orin Nano (US\$250), and US\$100 in mounting and power accessories (Fig.~\ref{fig:teaser}); no vehicle modification or central advisory server is needed. The phone captures video, GPS, and inertial measurements, retrieves traffic updates, and displays speed recommendations. Since onboard perception and control require more computation, the Jetson performs vehicle detection using YOLOv8n~\cite{redmon2016yolo} at 640\,px, tracking, occupancy estimation, and both advisory layers. Data are transferred over USB to reduce computation and thermal load on the phone.
 
-\noindent\textbf{Road drives.} We conducted eight public-road runs in central New Jersey on 2026-09-08 to assess the sensing and advisory pipeline under real-world driving conditions. Across 152.8 minutes of operation, the prototype recorded 22,929 ticks, maintained valid GPS measurements for 99.1\% of them, and received 123 successful traffic-feed responses. Two runs used adaptive sampling, while the remaining six logged the scheduler's decisions without applying them. These experiments establish the operational feasibility of the sensing pipeline, rather than its effects on traffic. Because an approved human-participant study was beyond their scope, drivers did not follow the advisories; traffic outcomes are therefore evaluated in simulation (\S~\ref{sec:eval}).
+\noindent\textbf{Road drives.} We conducted eight public-road runs in central New Jersey on 2026-09-08 to assess the sensing and advisory pipeline under real-world driving conditions. Across 152.8 minutes of operation, the prototype recorded 22,929 ticks, maintained valid GPS measurements for 99.1\% of them, and received 123 successful traffic-feed responses. Two runs used adaptive sampling, while the remaining six logged the scheduler's decisions without applying them. The drives assess operational feasibility, not traffic outcomes: drivers did not follow advisories, and traffic-control effects are evaluated only in simulation (\S~\ref{sec:eval}).
 
-\noindent\textbf{Latency and operational reliability.} The prototype achieved a median detection-to-advisory latency of 19.8\,ms, while USB communication reduced the 95th-percentile transfer latency from 215.63 to 116.19\,ms. Despite these low latencies, real-world operation exposed several reliability constraints. Direct sunlight caused the windscreen-mounted phone to enter Android's severe thermal tier, terminating the application during the first drive. A cable failure and a sunlight-disabled hotspot interrupted two additional drives. These observations identify thermal management and connectivity, rather than inference latency, as the principal practical constraints.
+\noindent\textbf{Latency and operational reliability.} The prototype achieved a median detection-to-advisory latency of 19.8\,ms, while USB communication reduced the 95th-percentile transfer latency from 215.63 to 116.19\,ms. The first drive ended when sunlight overheated the windscreen-mounted phone; a failed cable and a sunlight-disabled hotspot interrupted two others. Thermal management and connectivity, rather than inference latency, were the principal operational constraints.
 
-\begin{figure}[t]
 
-\centering
 
-\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm and 3.4mm, base/.style={rounded corners=2pt, align=center, inner sep=1.5pt, text width=16.5mm, minimum height=6.8mm, line width=0.6pt, text=figink}, cam/.style={base, draw=figblue, fill=figblue!22}, camd/.style={base, draw=figblue, fill=figblue!7}, feed/.style={base, draw=figorange, fill=figorange!22}, feedd/.style={base, draw=figorange, fill=figorange!7}, sim/.style={base, fill=white, text width=13.5mm}, arr/.style={-{Stealth[length=1.6mm, width=1.4mm]}, line width=0.75pt}, head/.style={font=\fontsize{6pt}{7pt}\selectfont\itshape, text=figmuted, inner sep=0pt}]
-
-\node[cam] (drive) {Road drives\\18,818 frames};
-
-\node[camd, right=of drive] (detect) {Detector at\\640 \& 1,280\,px};
-
-\node[camd, right=of detect] (tables) {Error tables\\by distance};
-
-\node[sim, draw=figblue, right=5.2mm of tables] (simcam) {Simulated\\camera};
-
-\node[feed, below=of drive] (poll) {Feed polling\\over Mainz};
-
-\node[feedd, right=of poll] (delay) {Delivery delay\\34.4--89.5\,s};
-
-\node[feedd, right=of delay] (planD) {Plan delay\\$D=99.5$\,s};
-
-\node[sim, draw=figorange, right=5.2mm of planD] (simfeed) {Replayed\\feed};
-
-\begin{scope}[on background layer]
-
-\node[draw=figgreen, fill=figgreen!12, rounded corners=3pt, line width=0.6pt, inner sep=1.8pt, fit=(simcam)(simfeed)] (simbox) {};
-
-\end{scope}
-
-\coordinate (hy) at ($(simbox.north)+(0,1.2mm)$);
-
-\coordinate (dmid) at ($(detect.north)!0.5!(tables.north)$);
-
-\node[head, anchor=base] at (drive.north |- hy) {Measured};
-
-\node[head, anchor=base] at (dmid |- hy) {Derived offline};
-
-\node[head, anchor=base, text=figgreen, font=\fontsize{6pt}{7pt}\selectfont\itshape\bfseries] at (simbox.north |- hy) {Simulation (SUMO)};
-
-\draw[arr, figblue] (drive) -- (detect);
-
-\draw[arr, figblue] (detect) -- (tables);
-
-\draw[arr, figblue] (tables) -- (simcam);
-
-\draw[arr, figorange] (poll) -- (delay);
-
-\draw[arr, figorange] (delay) -- (planD);
-
-\draw[arr, figorange] (planD) -- (simfeed);
-
-\end{tikzpicture}
-
-\caption{From on-road measurements to simulation inputs. Recorded video characterizes camera detection and distance-estimation errors; traffic-feed polling provides delivery delays. Both inform the SUMO evaluation.}
-
-\label{fig:pipeline}
-
-\end{figure}
-
-\noindent\textbf{From road video to simulated observations.} We processed 18,818 synchronized frames from six road drives through the deployed detection, tracking, and distance-estimation pipeline, using the four drives recorded at 5 frames per second to construct error tables. Because the recordings lack hand-labeled annotations, detections from the same model at 1,280\,px serve as a reference for the deployed 640\,px detector, not as ground truth. Figure~\ref{fig:pipeline} shows how these camera measurements and the feed delays from Section~\ref{sec:feed} inform simulation inputs. The camera error model includes three components:
+\noindent\textbf{From road video to simulated observations.} We processed 18,818 synchronized frames from six road drives through the deployed detection, tracking, and distance-estimation pipeline, using the four drives recorded at 5 frames per second to construct error tables. Because the recordings lack hand-labeled annotations, detections from the same model at 1,280\,px serve as a reference for the deployed 640\,px detector, not as ground truth. The camera error model includes three components:
 
 \begin{itemize}[wide=0pt,itemsep=1pt,topsep=2pt]
 
@@ -461,7 +405,7 @@ The global gate addresses this problem by requiring network-wide evidence of con
 
 \label{sec:sens}
 
-We examine how the system performs under practical deployment constraints, including partial driver participation, imperfect responses to speed advisories, and uncertainty in camera measurements and traffic-feed delays. These experiments identify the conditions under which the benefits of global-local control persist and where its effectiveness begins to degrade.
+We test robustness to partial participation, imperfect driver responses, camera errors, and feed delays, identifying when global-local control remains effective.
 
 \begin{figure}[t]
 
