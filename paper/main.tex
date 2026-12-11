@@ -22,7 +22,17 @@
 
 \usepackage{tikz}
 
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\definecolor{figblue}{HTML}{2A78D6}
+
+\definecolor{figorange}{HTML}{EB6834}
+
+\definecolor{figgreen}{HTML}{008300}
+
+\definecolor{figink}{HTML}{2B2B29}
+
+\definecolor{figmuted}{HTML}{6B6B66}
 
 \renewcommand{\topfraction}{0.88}
 
@@ -259,37 +269,55 @@ This timing difference motivates the occupancy-trend correction in Section~\ref{
 
 \centering
 
-\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm and 3.4mm, box/.style={draw, rounded corners=1.5pt, align=center, inner sep=1.5pt, text width=19mm, minimum height=6.6mm}, arr/.style={-{Stealth[length=1.5mm]}, semithick}]
+\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm and 3.4mm, base/.style={rounded corners=2pt, align=center, inner sep=1.5pt, text width=16.5mm, minimum height=6.8mm, line width=0.6pt, text=figink}, cam/.style={base, draw=figblue, fill=figblue!22}, camd/.style={base, draw=figblue, fill=figblue!7}, feed/.style={base, draw=figorange, fill=figorange!22}, feedd/.style={base, draw=figorange, fill=figorange!7}, sim/.style={base, fill=white, text width=13.5mm}, arr/.style={-{Stealth[length=1.6mm, width=1.4mm]}, line width=0.75pt}, head/.style={font=\fontsize{6pt}{7pt}\selectfont\itshape, text=figmuted, inner sep=0pt}]
 
-\node[box] (drive) {Road drives\\18,818 frames};
+\node[cam] (drive) {Road drives\\18,818 frames};
 
-\node[box, right=of drive] (detect) {Detector at\\640 and 1,280\,px};
+\node[camd, right=of drive] (detect) {Detector at\\640 \& 1,280\,px};
 
-\node[box, right=of detect] (tables) {Error tables\\by distance};
+\node[camd, right=of detect] (tables) {Error tables\\by distance};
 
-\node[box, below=of drive] (poll) {Feed polling\\over Mainz};
+\node[sim, draw=figblue, right=5.2mm of tables] (simcam) {Simulated\\camera};
 
-\node[box, right=of poll] (delay) {Delivery delay\\34.4--89.5\,s};
+\node[feed, below=of drive] (poll) {Feed polling\\over Mainz};
 
-\node[box, right=of delay] (delayD) {Plan delay\\$D=99.5$\,s};
+\node[feedd, right=of poll] (delay) {Delivery delay\\34.4--89.5\,s};
 
-\node[box, anchor=west, text width=14mm, minimum height=15.6mm] (sim) at ([xshift=3.4mm]$(tables.east)!0.5!(delayD.east)$) {Simulated\\camera and\\feed in\\SUMO};
+\node[feedd, right=of delay] (planD) {Plan delay\\$D=99.5$\,s};
 
-\draw[arr] (drive) -- (detect);
+\node[sim, draw=figorange, right=5.2mm of planD] (simfeed) {Replayed\\feed};
 
-\draw[arr] (detect) -- (tables);
+\begin{scope}[on background layer]
 
-\draw[arr] (tables.east) -- (tables.east -| sim.west);
+\node[draw=figgreen, fill=figgreen!12, rounded corners=3pt, line width=0.6pt, inner sep=1.8pt, fit=(simcam)(simfeed)] (simbox) {};
 
-\draw[arr] (poll) -- (delay);
+\end{scope}
 
-\draw[arr] (delay) -- (delayD);
+\coordinate (hy) at ($(simbox.north)+(0,1.2mm)$);
 
-\draw[arr] (delayD.east) -- (delayD.east -| sim.west);
+\coordinate (dmid) at ($(detect.north)!0.5!(tables.north)$);
+
+\node[head, anchor=base] at (drive.north |- hy) {Measured};
+
+\node[head, anchor=base] at (dmid |- hy) {Derived offline};
+
+\node[head, anchor=base, text=figgreen, font=\fontsize{6pt}{7pt}\selectfont\itshape\bfseries] at (simbox.north |- hy) {Simulation (SUMO)};
+
+\draw[arr, figblue] (drive) -- (detect);
+
+\draw[arr, figblue] (detect) -- (tables);
+
+\draw[arr, figblue] (tables) -- (simcam);
+
+\draw[arr, figorange] (poll) -- (delay);
+
+\draw[arr, figorange] (delay) -- (planD);
+
+\draw[arr, figorange] (planD) -- (simfeed);
 
 \end{tikzpicture}
 
-\caption{From measurements to simulation inputs. In the top row, road-drive video run through the detector at the deployed 640\,px and at a 1,280\,px reference gives the camera error tables. In the bottom row, polling the feed over Mainz gives the delivery delays that set the replayed feed and $D$.}
+\caption{From measurements to simulation inputs. In the blue row, each road-drive frame goes through the detector twice, at the deployed 640\,px and at 1,280\,px. In the orange row, feed polling over Mainz gives the delays that set the replayed feed and $D$.}
 
 \label{fig:pipeline}
 
