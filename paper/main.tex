@@ -253,8 +253,6 @@ This timing advantage motivates the occupancy-trend correction, although prevent
 
 \noindent\textbf{Latency and operational reliability.} The prototype achieved a median detection-to-advisory latency of 19.8\,ms, while USB communication reduced the 95th-percentile transfer latency from 215.63 to 116.19\,ms. The first drive ended when sunlight overheated the windscreen-mounted phone; a failed cable and a sunlight-disabled hotspot interrupted two others. Thermal management and connectivity, rather than inference latency, were the principal operational constraints.
 
-
-
 \begin{figure}[t]
 \centering
 \resizebox{\columnwidth}{!}{%
@@ -279,16 +277,12 @@ This timing advantage motivates the occupancy-trend correction, although prevent
 \label{fig:pipeline}
 \end{figure}
 
-\noindent\textbf{From road video to simulated observations.} We processed 18,818 synchronized frames from six road drives through the deployed detection, tracking, and distance-estimation pipeline, using the four drives recorded at 5 frames per second to construct error tables. Because the recordings lack hand-labeled annotations, detections from the same model at 1,280\,px serve as a reference for the deployed 640\,px detector, not as ground truth. The camera error model includes three components:
+\noindent\textbf{From road video to simulated observations.} We processed 18,818 synchronized frames from six road drives through the deployed detection, tracking, and distance-estimation pipeline, using the four drives recorded at 5 frames per second to construct error tables. Because the recordings lack hand-labeled annotations, detections from the same model at 1,280\,px serve as a reference for the deployed 640\,px detector, not as ground truth. Camera error is modeled using three components:
 
 \begin{itemize}[wide=0pt,itemsep=1pt,topsep=2pt]
-
 \item \emph{Missed detections.} Relative to the 1,280\,px reference, the deployed detector recovered 0.95 of detections within 10\,m, 0.53 at 40--50\,m, and 0.32 at 50--60\,m. The simulation models these distance-dependent misses and occlusion within a 60\,m camera range.
-
 \item \emph{Frame-level distance noise.} Bounding-box-based distance estimates fluctuate across consecutive frames, with measured noise increasing from 0.05\,m within 10\,m to 1.1\,m at 50--60\,m.
-
 \item \emph{Persistent per-vehicle error.} Assuming a fixed vehicle width introduces systematic distance errors throughout a track. Comparing width-based distances with estimates from vehicle road-contact points showed a 31\% spread across vehicles, reflecting uncertainty in both estimators.
-
 \end{itemize}
 
 These measurements parameterize missed detections, transient distance noise, and persistent per-vehicle offsets in simulated camera observations, rather than assuming perfect sensing.
