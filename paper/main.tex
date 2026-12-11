@@ -19,6 +19,8 @@
 \usepackage{algorithm}
 
 \usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 
 \renewcommand{\topfraction}{0.88}
 
@@ -252,6 +254,28 @@ This timing advantage motivates the occupancy-trend correction, although prevent
 \noindent\textbf{Latency and operational reliability.} The prototype achieved a median detection-to-advisory latency of 19.8\,ms, while USB communication reduced the 95th-percentile transfer latency from 215.63 to 116.19\,ms. The first drive ended when sunlight overheated the windscreen-mounted phone; a failed cable and a sunlight-disabled hotspot interrupted two others. Thermal management and connectivity, rather than inference latency, were the principal operational constraints.
 
 
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\fontsize{6.4}{7.2}\selectfont,
+  node distance=1.6mm and 2.3mm,
+  data/.style={draw,rounded corners=1.2pt,align=center,inner sep=2pt,text width=20.5mm,minimum height=7.3mm},
+  arrow/.style={-{Stealth[length=1.3mm]},line width=0.55pt}]
+\node[data,draw=blue!65!black,fill=blue!7] (video) {Road video\\18,818 frames};
+\node[data,draw=blue!65!black,fill=blue!7,right=of video] (error) {640/1,280 px\\error measurements};
+\node[data,draw=blue!65!black,fill=blue!7,right=of error] (camera) {Simulated\\camera};
+\node[data,draw=orange!80!black,fill=orange!8,below=of video] (poll) {Mainz feed\\polling};
+\node[data,draw=orange!80!black,fill=orange!8,right=of poll] (lag) {Measured lag\\$D=99.5$ s};
+\node[data,draw=orange!80!black,fill=orange!8,right=of lag] (feed) {Replayed\\traffic feed};
+\draw[arrow,blue!65!black] (video) -- (error);
+\draw[arrow,blue!65!black] (error) -- (camera);
+\draw[arrow,orange!80!black] (poll) -- (lag);
+\draw[arrow,orange!80!black] (lag) -- (feed);
+\end{tikzpicture}
+\caption{On-road measurements inform simulation: video characterizes camera errors, while feed polling determines the replayed traffic delays.}
+\label{fig:pipeline}
+\end{figure}
 
 \noindent\textbf{From road video to simulated observations.} We processed 18,818 synchronized frames from six road drives through the deployed detection, tracking, and distance-estimation pipeline, using the four drives recorded at 5 frames per second to construct error tables. Because the recordings lack hand-labeled annotations, detections from the same model at 1,280\,px serve as a reference for the deployed 640\,px detector, not as ground truth. The camera error model includes three components:
 
