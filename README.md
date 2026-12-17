@@ -36,6 +36,24 @@ earlier formulation, and it is the easiest way to write the wrong paper.
 - `scripts/measure_fd_straight.py`, `measure_fd_open_road.py`, `measure_fd_exit.py` — the
   road-level flow-density measurements the fleet and the threshold were chosen from.
 
+## Data
+
+The real-world data is in the release [data-v1](../../releases/tag/data-v1). `SHA256SUMS.txt`
+there holds a checksum for each file.
+
+- `drive_20260908_runs_part1.tar.gz` and `drive_20260908_runs_part2.tar.gz` hold the eight
+  public-road drive runs of 8 September 2026 in New Jersey. Each run has the camera video
+  (`video.avi`), the Jetson's log (`metadata.jsonl`) and the run settings and summary. For each
+  HERE traffic response the run received, `here_times.jsonl` gives when it arrived and the feed's
+  own update time (`sourceUpdated`).
+- `drive_20260908_phone_sessions.tar.gz` holds the phone's logs from the same day: GPS, motion
+  sensors and link events.
+- `feed_polling_20261016_timing.tar.gz` holds the polling of the HERE traffic feed over Mainz and
+  New Jersey every 5 seconds on 16 October 2026. Each line is one request, with its send and
+  receive times, the feed's update time and a checksum of the response.
+
+The raw HERE responses are not published. The timing files keep what the delay measurements need.
+
 ## What is not here
 
 The highway-env topology ladder, the non-learning baselines, the MAPPO stack and the
