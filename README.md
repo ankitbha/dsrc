@@ -52,7 +52,9 @@ there holds a checksum for each file.
   New Jersey every 5 seconds on 16 October 2026. Each line is one request, with its send and
   receive times, the feed's update time and a checksum of the response.
 
-The raw HERE responses are not published. The timing files keep what the delay measurements need.
+The raw HERE responses are not published, because HERE's terms may not allow it. They are kept in
+the private repository `ankitbha/dsrc_private_data`. The timing files keep what the delay
+measurements need.
 
 ## What is not here
 
